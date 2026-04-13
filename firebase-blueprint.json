@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A gym session booking",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time of the booking"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Name of the client"
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email of the client"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"],
+          "description": "Status of the booking"
+        },
+        "paymentId": {
+          "type": "string",
+          "description": "Saferpay payment ID"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the booking was created"
+        }
+      },
+      "required": ["date", "clientName", "clientEmail", "status"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Collection of gym bookings"
+    }
+  }
+}

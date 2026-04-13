@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: bookings
+    // Document ID: auto-generated
+    // Fields:
+    //   - date: timestamp (required) - The date and time of the booking
+    //   - clientName: string (required, max 100 chars) - Name of the client
+    //   - clientEmail: string (required, email format) - Email of the client
+    //   - status: string (required, enum: ['pending', 'confirmed', 'cancelled'])
+    //   - paymentId: string (optional) - Saferpay payment ID
+    //   - createdAt: timestamp (required) - When the booking was created
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+             (request.auth.token.email.matches(".*@myhomeincomo\\.com$") && request.auth.token.email_verified == true);
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll(['date', 'clientName', 'clientEmail', 'status', 'createdAt']) &&
+             data.date is timestamp &&
+             data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100 &&
+             isValidEmail(data.clientEmail) &&
+             data.status in ['pending', 'confirmed', 'cancelled'] &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /bookings/{bookingId} {
+      allow read: if true; 
+      
+      allow create: if isValidBooking(request.resource.data) && 
+                      (request.resource.data.status == 'pending' || isAdmin());
+      
+      allow update: if (isValidBooking(request.resource.data) &&
+                       request.resource.data.date == resource.data.date) || isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
