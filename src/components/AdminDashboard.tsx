@@ -18,7 +18,7 @@ interface Booking {
   id: string;
   date: Date;
   clientName: string;
-  clientEmail: string;
+  suite?: string;
   status: string;
   createdAt: Date;
 }
@@ -27,7 +27,7 @@ export function AdminDashboard() {
   const [bookings, setBookings] = React.useState<Booking[]>([]);
   const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
   const [name, setName] = React.useState("");
-  const [email, setEmail] = React.useState("");
+  const [suite, setSuite] = React.useState("");
   const [isAdding, setIsAdding] = React.useState(false);
   const [user, setUser] = React.useState<FirebaseUser | null>(null);
   const [isAuthLoading, setIsAuthLoading] = React.useState(true);
@@ -46,7 +46,7 @@ export function AdminDashboard() {
           id: doc.id,
           date: (data.date as Timestamp).toDate(),
           clientName: data.clientName,
-          clientEmail: data.clientEmail,
+          suite: data.suite,
           status: data.status,
           createdAt: (data.createdAt as Timestamp).toDate(),
         };
@@ -71,7 +71,7 @@ export function AdminDashboard() {
       toast.error("You must be logged in as an admin to perform this action");
       return;
     }
-    if (!selectedDate || !name || !email) {
+    if (!selectedDate || !name || !suite) {
       toast.error("Please fill in all fields and select a date");
       return;
     }
@@ -88,13 +88,13 @@ export function AdminDashboard() {
       await addDoc(collection(db, "bookings"), {
         date: Timestamp.fromDate(selectedDate),
         clientName: name,
-        clientEmail: email,
+        suite: suite,
         status: "confirmed", // Admin blocks are automatically confirmed
         createdAt: Timestamp.now()
       });
       toast.success("Date blocked successfully");
       setName("");
-      setEmail("");
+      setSuite("");
     } catch (error) {
       console.error("Error blocking date:", error);
       toast.error("Failed to block date");
@@ -235,14 +235,20 @@ export function AdminDashboard() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="admin-email">Guest Email</Label>
-                  <Input 
-                    id="admin-email" 
-                    placeholder="guest@example.com" 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="bg-zinc-50"
-                  />
+                  <Label htmlFor="admin-suite">Suite Booked</Label>
+                  <select 
+                    id="admin-suite"
+                    className="flex h-10 w-full rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-zinc-900"
+                    value={suite}
+                    onChange={(e) => setSuite(e.target.value)}
+                  >
+                    <option value="" disabled>Select suite</option>
+                    <option value="Suite Reale">Suite Reale</option>
+                    <option value="Suite Imperiale">Suite Imperiale</option>
+                    <option value="Suite Eccelsa">Suite Eccelsa</option>
+                    <option value="Suite Nobile">Suite Nobile</option>
+                    <option value="Suite prestige">Suite prestige</option>
+                  </select>
                 </div>
                 <Button 
                   onClick={handleManualBlock} 
@@ -274,6 +280,7 @@ export function AdminDashboard() {
                       <TableRow>
                         <TableHead>Date</TableHead>
                         <TableHead>Guest</TableHead>
+                        <TableHead>Suite</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
@@ -281,7 +288,7 @@ export function AdminDashboard() {
                     <TableBody>
                       {bookings.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={4} className="text-center py-8 text-zinc-400">
+                          <TableCell colSpan={5} className="text-center py-8 text-zinc-400">
                             No bookings found
                           </TableCell>
                         </TableRow>
@@ -294,8 +301,10 @@ export function AdminDashboard() {
                             <TableCell>
                               <div className="flex flex-col">
                                 <span className="text-sm font-medium text-zinc-900">{booking.clientName}</span>
-                                <span className="text-xs text-zinc-500">{booking.clientEmail}</span>
                               </div>
+                            </TableCell>
+                            <TableCell>
+                              <span className="text-sm text-zinc-600">{booking.suite || "N/A"}</span>
                             </TableCell>
                             <TableCell>
                               <span className={`px-2 py-1 rounded-full text-xs font-medium ${

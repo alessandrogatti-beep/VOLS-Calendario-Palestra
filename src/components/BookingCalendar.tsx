@@ -17,7 +17,7 @@ export function BookingCalendar() {
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
   const [name, setName] = React.useState("");
-  const [email, setEmail] = React.useState("");
+  const [suite, setSuite] = React.useState("");
   const [bookedDates, setBookedDates] = React.useState<Date[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
 
@@ -47,7 +47,7 @@ export function BookingCalendar() {
   };
 
   const handleBooking = async () => {
-    if (!name || !email) {
+    if (!name || !suite) {
       toast.error("Please fill in all fields");
       return;
     }
@@ -58,7 +58,7 @@ export function BookingCalendar() {
       await addDoc(collection(db, "bookings"), {
         date: Timestamp.fromDate(date),
         clientName: name,
-        clientEmail: email,
+        suite: suite,
         status: "pending",
         createdAt: Timestamp.now()
       });
@@ -66,7 +66,7 @@ export function BookingCalendar() {
       toast.success("Booking initiated! Redirecting to Saferpay...");
       
       setTimeout(() => {
-        window.location.href = "https://www.saferpay.com/SecurePayGate/MultiUsePayment/313690/17738003/facd9fa8-15bd-4dd8-afc6-ce456e934164";
+        window.location.href = "https://www.saferpay.com/SecurePayGate/MultiUsePayment/313690/17738003/a3436edf-ca26-4cbe-89e3-68670f4cba90";
       }, 1500);
     } catch (error) {
       console.error("Error creating booking:", error);
@@ -216,15 +216,20 @@ export function BookingCalendar() {
                                 />
                               </div>
                               <div className="space-y-2">
-                                <Label htmlFor="email" className="text-zinc-700">Email Address</Label>
-                                <Input 
-                                  id="email" 
-                                  type="email" 
-                                  placeholder="john@example.com" 
-                                  className="bg-zinc-50 border-zinc-200 focus:ring-orange-500 text-zinc-900"
-                                  value={email}
-                                  onChange={(e) => setEmail(e.target.value)}
-                                />
+                                <Label htmlFor="suite" className="text-zinc-700">Which suite did you book?</Label>
+                                <select 
+                                  id="suite"
+                                  className="flex h-10 w-full rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 text-zinc-900"
+                                  value={suite}
+                                  onChange={(e) => setSuite(e.target.value)}
+                                >
+                                  <option value="" disabled>Select your suite</option>
+                                  <option value="Suite Reale">Suite Reale</option>
+                                  <option value="Suite Imperiale">Suite Imperiale</option>
+                                  <option value="Suite Eccelsa">Suite Eccelsa</option>
+                                  <option value="Suite Nobile">Suite Nobile</option>
+                                  <option value="Suite prestige">Suite prestige</option>
+                                </select>
                               </div>
                             </div>
                             <DialogFooter>
