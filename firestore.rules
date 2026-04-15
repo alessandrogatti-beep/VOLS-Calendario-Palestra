@@ -11,7 +11,6 @@ service cloud.firestore {
     // Fields:
     //   - date: timestamp (required) - The date and time of the booking
     //   - clientName: string (required, max 100 chars) - Name of the client
-    //   - clientEmail: string (required, email format) - Email of the client
     //   - status: string (required, enum: ['pending', 'confirmed', 'cancelled'])
     //   - paymentId: string (optional) - Saferpay payment ID
     //   - createdAt: timestamp (required) - When the booking was created
@@ -36,10 +35,10 @@ service cloud.firestore {
     }
 
     function isValidBooking(data) {
-      return data.keys().hasAll(['date', 'clientName', 'clientEmail', 'status', 'createdAt']) &&
+      return data.keys().hasAll(['date', 'clientName', 'status', 'createdAt', 'suite']) &&
              data.date is timestamp &&
              data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100 &&
-             isValidEmail(data.clientEmail) &&
+             data.suite is string &&
              data.status in ['pending', 'confirmed', 'cancelled'] &&
              data.createdAt is timestamp;
     }
